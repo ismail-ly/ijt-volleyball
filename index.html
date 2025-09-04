@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IJT Volleyball</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f8f8f8; }
+    header { background: #ff4081; color: white; padding: 15px; text-align: center; font-size: 1.3em; position: relative; }
+    .menu-toggle { position: absolute; left: 15px; top: 15px; font-size: 1.5em; cursor: pointer; }
+    nav { position: fixed; left: -250px; top: 0; width: 220px; height: 100%; background: #333; color: white; padding-top: 60px; transition: left 0.3s; z-index: 1000; }
+    nav a { display: block; padding: 12px; color: white; text-decoration: none; font-size: 1em; }
+    nav a:hover { background: #444; }
+    nav.active { left: 0; }
+    nav .closebtn { font-size: 1.1em; background: #ff4081; display: block; text-align: right; }
+    main { padding: 15px; }
+    .card { background: white; padding: 12px; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9em; }
+    th, td { padding: 6px; text-align: center; border-bottom: 1px solid #ddd; }
+    th { background: #ff4081; color: white; }
+    .gold { background: #ffd70033; }
+    .silver { background: #c0c0c033; }
+    .bronze { background: #cd7f3233; }
+    input { width: 50px; padding: 5px; margin: 3px; font-size: 0.9em; text-align: center; }
+    button { padding: 6px 12px; background: #ff4081; border: none; border-radius: 5px; color: white; cursor: pointer; }
+    button:hover { background: #e73370; }
+    @media (max-width: 600px) {
+      header { font-size: 1.1em; padding: 12px; }
+      nav { width: 200px; }
+      table { font-size: 0.8em; }
+      input { width: 45px; }
+      button { font-size: 0.85em; padding: 5px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="menu-toggle" onclick="openMenu()">☰</span>
+    IJT Volleyball
+  </header>
+
+  <nav id="drawer">
+    <a href="javascript:void(0)" class="closebtn" onclick="closeMenu()">✖ Close</a>
+    <a href="#dashboard" onclick="showSection('dashboard'); closeMenu()">🏆 Points Table</a>
+    <a href="#matches" onclick="showSection('matches'); closeMenu()">📅 Matches</a>
+    <a href="#history" onclick="showSection('history'); closeMenu()">📖 History</a>
+    <a href="javascript:void(0)" onclick="resetTournament(); closeMenu()">🔄 Reset Tournament</a>
+  </nav>
+
+  <main>
+    <!-- Dashboard -->
+    <section id="dashboard" class="card">
+      <h2>Points Table</h2>
+      <table id="pointsTable">
+        <thead>
+          <tr>
+            <th>Rank</th><th>Team</th><th>Played</th><th>Wins</th><th>Losses</th><th>Points</th><th>Set Diff</th><th>Point Diff</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- Matches -->
+    <section id="matches" class="card" style="display:none;">
+      <h2>Matches</h2>
+      <div id="matchList"></div>
+    </section>
+
+    <!-- History -->
+    <section id="history" class="card" style="display:none;">
+      <h2>Match History</h2>
+      <ul id="historyList"></ul>
+    </section>
+  </main>
+
+  <script>
+    const teams = [
+      { name: "Kalimi", played: 0, wins: 0, losses: 0, points: 0, setDiff: 0, pointDiff: 0 },
+      { name: "Taiyebi", played: 0, wins: 0, losses: 0, points: 0, setDiff: 0, pointDiff: 0 },
+      { name: "Fakhri", played: 0, wins: 0, losses: 0, points: 0, setDiff: 0, pointDiff: 0 },
+      { name: "Hasanji", played: 0, wins: 0, losses: 0, points: 0, setDiff: 0, pointDiff: 0 },
+      { name: "Burhani", played: 0, wins: 0, losses: 0, points: 0, setDiff: 0, pointDiff: 0 }
+    ];
+
+    const matches = [
+      ["Kalimi","Taiyebi"], ["Kalimi","Fakhri"], ["Kalimi","Hasanji"], ["Kalimi","Burhani"],
+      ["Taiyebi","Fakhri"], ["Taiyebi","Hasanji"], ["Taiyebi","Burhani"],
+      ["Fakhri","Hasanji"], ["Fakhri","Burhani"],
+      ["Hasanji","Burhani"]
+    ];
+
+    const history = [];
+
+    function openMenu(){ document.getElementById("drawer").classList.add("active"); }
+    function closeMenu(){ document.getElementById("drawer").classList.remove("active"); }
+    function showSection(id){
+      document.querySelectorAll("main section").forEach(sec => sec.style.display="none");
+      document.getElementById(id).style.display="block";
+    }
+
+    function renderTable(){
+      teams.sort((a,b)=> b.points - a.points || b.setDiff - a.setDiff || b.pointDiff - a.pointDiff);
+      const tbody = document.querySelector("#pointsTable tbody");
+      tbody.innerHTML="";
+      teams.forEach((t,i)=>{
+        let cls="";
+        if(i===0) cls="gold"; else if(i===1) cls="silver"; else if(i===2) cls="bronze";
+        tbody.innerHTML += `<tr class="${cls}"><td>${i+1}</td><td>${t.name}</td><td>${t.played}</td><td>${t.wins}</td><td>${t.losses}</td><td>${t.points}</td><td>${t.setDiff}</td><td>${t.pointDiff}</td></tr>`;
+      });
+    }
+
+    function renderMatches(){
+      const container = document.getElementById("matchList");
+      container.innerHTML="";
+      matches.forEach((m,idx)=>{
+        const id=`match${idx}`;
+        container.innerHTML += `
+          <div class="card" id="${id}">
+            <h3>${m[0]} vs ${m[1]}</h3>
+            <div>
+              Set1: <input id="${id}s1a" type="number" min="0"> - <input id="${id}s1b" type="number" min="0"><br>
+              Set2: <input id="${id}s2a" type="number" min="0"> - <input id="${id}s2b" type="number" min="0"><br>
+              Set3: <input id="${id}s3a" type="number" min="0"> - <input id="${id}s3b" type="number" min="0"><br>
+              <button onclick="submitMatch(${idx})">Submit</button>
+            </div>
+          </div>`;
+      });
+    }
+
+    function submitMatch(idx){
+      const id=`match${idx}`;
+      const tA=teams.find(t=>t.name===matches[idx][0]);
+      const tB=teams.find(t=>t.name===matches[idx][1]);
+      const scores=[];
+      for(let i=1;i<=3;i++){
+        const a=parseInt(document.getElementById(`${id}s${i}a`).value)||0;
+        const b=parseInt(document.getElementById(`${id}s${i}b`).value)||0;
+        if(a+b>0) scores.push({a,b});
+      }
+      if(scores.length<2){ alert("Enter at least 2 set scores"); return; }
+
+      let setsA=0, setsB=0, ptsA=0, ptsB=0;
+      for(let i=0;i<scores.length;i++){
+        ptsA+=scores[i].a; ptsB+=scores[i].b;
+        if(scores[i].a>scores[i].b) setsA++; else setsB++;
+        if(setsA===2 || setsB===2){ break; }
+      }
+
+      tA.played++; tB.played++;
+      if(setsA>setsB){ tA.wins++; tB.losses++; tA.points+=2; }
+      else { tB.wins++; tA.losses++; tB.points+=2; }
+
+      tA.setDiff+=(setsA-setsB); tB.setDiff+=(setsB-setsA);
+      tA.pointDiff+=(ptsA-ptsB); tB.pointDiff+=(ptsB-ptsA);
+
+      history.push(`${matches[idx][0]} vs ${matches[idx][1]} ➝ ${setsA}-${setsB}`);
+      renderTable(); renderHistory();
+      document.getElementById(`match${idx}`).style.display="none"; // hide submitted match
+    }
+
+    function renderHistory(){
+      const ul=document.getElementById("historyList");
+      ul.innerHTML="";
+      history.forEach(h=>{ ul.innerHTML+=`<li>${h}</li>`; });
+    }
+
+    function resetTournament(){
+      teams.forEach(t=>{
+        t.played=0; t.wins=0; t.losses=0; t.points=0; t.setDiff=0; t.pointDiff=0;
+      });
+      history.length=0;
+      renderTable();
+      renderHistory();
+      renderMatches();
+      alert("Tournament has been reset!");
+    }
+
+    renderTable();
+    renderMatches();
+  </script>
+</body>
+</html>
